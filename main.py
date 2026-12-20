@@ -312,16 +312,16 @@ while running:
     pg.draw.line(screen, color_plane, pd2_p, p_p, 2)
 
 
-    pe1_p = point_new((-3 * pd1_c + 3 * pd2_c) + p_c)
+    pe1_p = point_new((-3 * pd1_c + 2 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe1_p, 4)
 
-    pe2_p = point_new((3 * pd1_c + 3 * pd2_c) + p_c)
+    pe2_p = point_new((3 * pd1_c + 2 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe2_p, 4)
 
-    pe3_p = point_new((3 * pd1_c + -3 * pd2_c) + p_c)
+    pe3_p = point_new((3 * pd1_c + -2 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe3_p, 4)
 
-    pe4_p = point_new((-3 * pd1_c + -3 * pd2_c) + p_c)
+    pe4_p = point_new((-3 * pd1_c + -2 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe4_p, 4)
 
     pg.draw.line(screen, color_plane, pe1_p, pe2_p, 2)
