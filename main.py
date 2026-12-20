@@ -21,8 +21,9 @@ c = vec(10, 10, 10) * 10
 N = 90
 n = (vec(-10, -10, -10)).normalize()
 p = c + n * N
-# pd1 = (n ^ vec(1, 0, 0)).normalize()
-pd1 = vec(1, -n.x/n.y, 0).normalize()
+# pd1 = (n ^ vec(0, 0, 1)).normalize()
+pd1 = (n.z/abs(n.z) * (n ^ vec(n.x, n.y, 0))).normalize()
+# pd1 = vec(1, -n.x/n.y, 0).normalize()
 pd2 = (n ^ pd1).normalize()
 
 def points_new(points:list[vec]) -> list[tuple]:
@@ -33,8 +34,9 @@ def points_new(points:list[vec]) -> list[tuple]:
         # N = 90
         # n = (vec(-10, -10, -10)).normalize()
         p = c + n * N
-        pd1 = vec(1, -n.x/n.y, 0).normalize()
-        # pd1 = (n ^ vec(1, 0, 0)).normalize()
+        # pd1 = vec(1, -n.x/n.y, 0).normalize()
+        # pd1 = (n ^ vec(0, 0, 1)).normalize()
+        pd1 = (n.z/abs(n.z) * (n ^ vec(n.x, n.y, 0))).normalize()
         pd2 = (n ^ pd1).normalize()
         a = point
         ld = (c - a).normalize()
@@ -72,8 +74,6 @@ def point_new(point:vec) -> tuple:
     # t *= -scale
     # return tuple(e + ss/2 for e in(s,t))
 
-# points = points_new([vec(0,0,0), vec(-sq_s,0,0), vec(-sq_s,sq_s,0), vec(0,sq_s,0),
-#                      vec(0,0,sq_s), vec(-sq_s,0,sq_s), vec(-sq_s,sq_s,sq_s), vec(0,sq_s,sq_s)])
 
 # tetra_points = [
 #     vec(1, 1, 1),
@@ -147,7 +147,7 @@ p_c = (c_c + n_c * 90/15)
 pd1_c = vec(1, -n_c.x/n_c.y, 0).normalize() * 5
 pd2_c = (n_c ^ pd1_c).normalize() * 5
 
-a_c = vec(-sq_s,sq_s,-sq_s)
+a_c = vec(-sq_s,sq_s,0)
 
 ld_c = (c_c - a_c).normalize()
 
@@ -164,6 +164,22 @@ s_c, t_c = varVec_c.list[-2:]
 show_st = False
 show_pos = False
 
+points_c = [vec(0,0,0), vec(-sq_s,0,0), vec(-sq_s,sq_s,0), vec(0,sq_s,0),
+                    vec(0,0,sq_s), vec(-sq_s,0,sq_s), vec(-sq_s,sq_s,sq_s), vec(0,sq_s,sq_s)]
+
+points_p = points_new(points_c)
+
+points_st_p = []
+for point in points_c:
+    ld_c = (c_c - point).normalize()
+
+    interMat_c = mat([
+        [ld_c.x, -pd1_c.x, -pd2_c.x],
+        [ld_c.y, -pd1_c.y, -pd2_c.y],
+        [ld_c.z, -pd1_c.z, -pd2_c.z]
+    ])
+    varVecpoint_c = interMat_c.inv * (p_c - point)
+    points_st_p.append(varVecpoint_c.list[-2:])
 
 color_back = "dark grey"
 color_plane = "black"
@@ -210,8 +226,9 @@ while running:
 
     n.normalize()
 
-    pd1 = vec(1, -n.x/n.y, 0).normalize()
-    # pd1 = (n ^ vec(1, 0, 0)).normalize()
+    # pd1 = vec(1, -n.x/n.y, 0).normalize()
+    pd1 = (n.z/abs(n.z) * (n ^ vec(n.x, n.y, 0))).normalize()
+    # pd1 = (n ^ vec(0, 0, 1)).normalize()
     pd2 = (n ^ pd1).normalize()
 
     if keys[pg.K_ESCAPE]:
@@ -250,14 +267,14 @@ while running:
     #                     vec(0,0,sq_s), vec(-sq_s,0,sq_s), vec(-sq_s,sq_s,sq_s), vec(0,sq_s,sq_s)])
 
 
-    # edges = [
-    # (0, 1), (1, 2), (2, 3), (3, 0),
-    # (4, 5), (5, 6), (6, 7), (7, 4),
-    # (0, 4), (1, 5), (2, 6), (3, 7)
-    # ]
+    edges = [
+    (0, 1), (1, 2), (2, 3), (3, 0),
+    (4, 5), (5, 6), (6, 7), (7, 4),
+    (0, 4), (1, 5), (2, 6), (3, 7)
+    ]
 
-    # for a, b in edges:
-    #     pg.draw.line(screen, "white", points[a], points[b], 1)
+    for a, b in edges:
+        pg.draw.line(screen, "white", points_p[a], points_p[b], 1)
 
 
 
@@ -295,16 +312,16 @@ while running:
     pg.draw.line(screen, color_plane, pd2_p, p_p, 2)
 
 
-    pe1_p = point_new((-3 * pd1_c + 2 * pd2_c) + p_c)
+    pe1_p = point_new((-3 * pd1_c + 3 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe1_p, 4)
 
-    pe2_p = point_new((3 * pd1_c + 2 * pd2_c) + p_c)
+    pe2_p = point_new((3 * pd1_c + 3 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe2_p, 4)
 
-    pe3_p = point_new((3 * pd1_c + -2 * pd2_c) + p_c)
+    pe3_p = point_new((3 * pd1_c + -3 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe3_p, 4)
 
-    pe4_p = point_new((-3 * pd1_c + -2 * pd2_c) + p_c)
+    pe4_p = point_new((-3 * pd1_c + -3 * pd2_c) + p_c)
     pg.draw.circle(screen, color_plane, pe4_p, 4)
 
     pg.draw.line(screen, color_plane, pe1_p, pe2_p, 2)
@@ -341,6 +358,39 @@ while running:
     pg.draw.line(screen, "goldenrod", iy_p, p_p, 2)
 
 
+    points_p = points_new([vec(0,0,0), vec(-sq_s,0,0), vec(-sq_s,sq_s,0), vec(0,sq_s,0),
+                     vec(0,0,sq_s), vec(-sq_s,0,sq_s), vec(-sq_s,sq_s,sq_s), vec(0,sq_s,sq_s)])
+
+    
+    for point in points_p:
+        pg.draw.circle(screen, "yellow", point, 4)
+
+
+    points_st_p = []
+    for point in points_c:
+        ld_c = (c_c - point).normalize()
+
+        interMat_c = mat([
+            [ld_c.x, -pd1_c.x, -pd2_c.x],
+            [ld_c.y, -pd1_c.y, -pd2_c.y],
+            [ld_c.z, -pd1_c.z, -pd2_c.z]
+        ])
+        varVecpoint_c = interMat_c.inv * (p_c - point)
+        points_st_p.append(varVecpoint_c.list[-2:])
+
+    points_cube_p = []
+    for point in points_st_p:
+            pg.draw.circle(screen, "goldenrod", point_new((point[0] * pd1_c + point[1] * pd2_c) + p_c), 4)
+            points_cube_p.append(point_new((point[0] * pd1_c + point[1] * pd2_c) + p_c))
+
+    edges = [
+    (0, 1), (1, 2), (2, 3), (3, 0),
+    (4, 5), (5, 6), (6, 7), (7, 4),
+    (0, 4), (1, 5), (2, 6), (3, 7)
+    ]
+
+    for a, b in edges:
+        pg.draw.line(screen, "white", points_cube_p[a], points_cube_p[b], 1)
 
     v100_p = point_new(v100)
     v010_p = point_new(v010)
