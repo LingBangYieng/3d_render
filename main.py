@@ -147,7 +147,7 @@ p_c = (c_c + n_c * 90/15)
 pd1_c = vec(1, -n_c.x/n_c.y, 0).normalize() * 5
 pd2_c = (n_c ^ pd1_c).normalize() * 5
 
-a_c = vec(-sq_s,sq_s,0)
+a_c = vec(-sq_s,sq_s,sq_s)
 
 ld_c = (c_c - a_c).normalize()
 
@@ -339,11 +339,10 @@ while running:
     pg.draw.circle(screen, "dark red", ld_p, 4)
     pg.draw.line(screen, "dark red", ld_p, c_p, 2)
 
-    """
-    Oh my Godd
-    """
+
     varVec_p = point_new(varVec_c)
-    pg.draw.circle(screen, "olive", ld_p, 4)
+    pg.draw.circle(screen, "olive", varVec_p, 4)
+    pg.draw.line(screen, "olive", varVec_p, v000_p, 2)
 
     i_p = point_new((s_c * pd1_c + t_c * pd2_c) + p_c)
     pg.draw.circle(screen, "goldenrod", i_p, 4)

@@ -15,7 +15,9 @@ class vec:
 
     def normalize(self):
         if self.mag == 0:
-            raise "cant normalize zero vector"
+            "wrong !!!!!!!"
+            # raise "cant normalize zero vector"
+            return vec(0,0,0)
         return self / self.mag
 
     def angle(self, b) -> float:
