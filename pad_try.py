@@ -39,7 +39,9 @@ while running:
     p.draw_pv(v100, (255,0,0))
     p.draw_pv(v010, (0,255,0))
     p.draw_pv(v001, (0,0,255))
-    # p.draw_pv(vec(50, 50, 50), (255,0,255))
+    p.draw_pv(vec(50, 50, 50), (255,0,255), vec(50, 50, 50))
+    p.draw_pv(vec(50, 50, 50), (0,255,255))
+
 
     # p.draw_p_obj("monke.obj", vec(50, 50, 50))
 

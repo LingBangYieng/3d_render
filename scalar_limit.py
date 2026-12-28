@@ -25,6 +25,8 @@ p = c + n * N
 pd1 = (n.z/abs(n.z) * (n ^ vec(n.x, n.y, 0))).normalize()
 pd2 = (n ^ pd1).normalize()
 
+print(pd1)
+
 def points_new(points:list[vec]) -> list[tuple]:
     res = []
     for point in points:

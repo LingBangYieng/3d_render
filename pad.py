@@ -98,10 +98,10 @@ class pad:
     def draw_pv(self, vec: vec, color: tuple = (0,255,0), offset: vec = vec(0,0,0)):
         x = self.n ^ vec
         no_tip = vec - vec.normalize()
-        a, b, c = self.pp(x.normalize() / 6 + no_tip), self.pp(-1 * x.normalize() / 6 + no_tip), self.pp(vec)
+        a, b, c = self.pp(x.normalize() / 6 + no_tip + offset), self.pp(-1 * x.normalize() / 6 + no_tip + offset), self.pp(vec + offset)
         if a and b and c:
             pg.draw.polygon(self.pg_screen, color, [a, b, c], 0)
-        a, b = self.pp(vec), self.pp(offset)
+        a, b = self.pp(vec + offset), self.pp(offset)
         if a and b:
             pg.draw.line(self.pg_screen, color, a, b, self.vec_legnth_width)
 
