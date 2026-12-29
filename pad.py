@@ -21,6 +21,7 @@ class pad:
         self.pd2 = (self.n ^ self.pd1).normalize()
 
     def default_controls(self) -> None:
+        speed_mult = 1
         keys = pg.key.get_pressed()
         dx, dy = pg.mouse.get_rel()
     
@@ -34,21 +35,24 @@ class pad:
     
         if keys[pg.K_ESCAPE]:
             running = False
-    
-    
+
+        if keys[pg.K_LSHIFT]:
+            speed_mult = 2
     
         if keys[pg.K_w]:
-            self.c += self.n
+            self.c += self.n * speed_mult
         if keys[pg.K_s]:
-            self.c -= self.n
+            self.c -= self.n * speed_mult
         if keys[pg.K_a]:
-            self.c -= self.pd1
+            self.c -= self.pd1 * speed_mult
         if keys[pg.K_d]:
-            self.c += self.pd1
+            self.c += self.pd1 * speed_mult
         if keys[pg.K_SPACE]:
-            self.c += self.pd2
+            self.c += self.pd2 * speed_mult
         if keys[pg.K_LCTRL]:
-            self.c -= self.pd2
+            self.c -= self.pd2 * speed_mult
+
+        speed_mult = 1
 
     def pps(self, points:list[vec]) -> list[tuple]:
         res = []
@@ -151,8 +155,74 @@ class pad:
                 if a and b:
                     pg.draw.line(self.pg_screen, color, a, b, width)
 
+    @staticmethod
+    def pps_static( points:list[vec], c:vec, n:vec, N:float, scale:float) -> list[tuple]:
+        res = []
+        for point in points:
+            p = c + n * N
+            pd1 = (n.z/abs(n.z) * (n ^ vec(n.x, n.y, 0))).normalize()
+            pd2 = (n ^ pd1).normalize()
+            a = point
+            ld = (c-a).normalize()
+            s = ((p+pd1)-c).normalize()
+            if   ((a-c) * n) < (s * n):
+                # skip point
+                res.append(None)
+                continue
+            interMat = mat([
+                [ld.x, -pd1.x, -pd2.x],
+                [ld.y, -pd1.y, -pd2.y],
+                [ld.z, -pd1.z, -pd2.z]
+            ])
+            varVec = interMat.inv * (p - a)
+            s, t = varVec.list[-2:]
+            s *= scale
+            t *= -scale
+            res.append((s, t))
+        return res
 
+    @staticmethod
+    def pp_static(point:vec, c:vec, n:vec, N:float, scale:float) -> tuple:
+        res = pad.pps_static([point],c,n,N,scale)
+        if res:
+            return res[0]
 
+    @staticmethod
+    def default_controls_static(c:vec, n:vec, pd1:vec, pd2:vec) -> tuple:
+        speed_mult = 1
+        keys = pg.key.get_pressed()
+        dx, dy = pg.mouse.get_rel()
+    
+        n += dx/1500 * pd1
+        n -= dy/1500 * pd2
+    
+        n.normalize()
+    
+        pd1 = (n.z/abs(n.z) * (n ^ vec(n.x, n.y, 0))).normalize()
+        pd2 = (n ^ pd1).normalize()
+    
+        if keys[pg.K_ESCAPE]:
+            running = False
+
+        if keys[pg.K_LSHIFT]:
+            speed_mult = 2
+    
+        if keys[pg.K_w]:
+            c += n * speed_mult
+        if keys[pg.K_s]:
+            c -= n * speed_mult
+        if keys[pg.K_a]:
+            c -= pd1 * speed_mult
+        if keys[pg.K_d]:
+            c += pd1 * speed_mult
+        if keys[pg.K_SPACE]:
+            c += pd2 * speed_mult
+        if keys[pg.K_LCTRL]:
+            c -= pd2 * speed_mult
+
+        speed_mult = 1
+
+        return (c, n, pd1, pd2)
             
         
 
